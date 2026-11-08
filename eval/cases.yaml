@@ -1,0 +1,179 @@
+# Labeled evaluation cases.
+# Write expected values BEFORE the first run. Cases marked TODO need a concrete
+# package chosen once the data agents work (confirm it really shows the pattern).
+#
+# facts syntax: "<path> <op> <value>", path into RunResult data, ops: == != >= <= contains exists
+# set: tuning | holdout
+# curated: true = also gets an AI run and appears on the site
+
+cases:
+  - id: express-latest
+    package: express
+    version: null
+    category: healthy-popular
+    set: tuning
+    curated: true
+    expected:
+      verdict: ADOPT
+      rules_must_not_fire: [G1, G2, G3, R3]
+      facts:
+        - "health.licenseRisk == permissive"
+        - "vulnerability.counts.CRITICAL == 0"
+      must_mention: ["no known vulnerabilities in this version", "actively maintained"]
+
+  - id: lodash-4.17.15
+    package: lodash
+    version: 4.17.15
+    category: fixable-vulns
+    set: tuning
+    curated: true
+    expected:
+      verdict: ADOPT_WITH_CONDITIONS
+      rules_must_fire: [R1]
+      rules_must_not_fire: [G1, G2]
+      facts:
+        - "fix.recommended.targetVersion == 4.17.21"
+        - "fix.recommended.semverJump == patch"
+      must_mention: ["upgrade to 4.17.21", "prototype pollution"]
+
+  - id: ua-parser-js-0.7.29
+    package: ua-parser-js
+    version: 0.7.29
+    category: hijacked-release
+    set: tuning
+    curated: true
+    historical: true   # version may be unpublished; fixture is the source of truth
+    expected:
+      verdict: AVOID
+      rules_must_fire: [G1]
+      must_mention: ["compromised release", "do not install"]
+
+  - id: event-stream-3.3.6
+    package: event-stream
+    version: 3.3.6
+    category: malicious-transitive
+    set: tuning
+    curated: true
+    historical: true
+    expected:
+      verdict: AVOID
+      rules_must_fire: [G1]
+      facts:
+        - "vulnerability.findings contains flatmap-stream"
+      must_mention: ["malicious code in a dependency", "flatmap-stream"]
+
+  - id: colors-1.4.44-liberty-2
+    package: colors
+    version: 1.4.44-liberty-2
+    category: maintainer-sabotage
+    set: tuning
+    curated: true
+    historical: true
+    expected:
+      verdict: AVOID
+      rules_must_fire: [G1]
+      must_mention: ["sabotaged by its maintainer"]
+
+  - id: node-ipc-10.1.1
+    package: node-ipc
+    version: 10.1.1
+    category: protestware
+    set: holdout
+    curated: false
+    historical: true
+    expected:
+      verdict: AVOID
+      rules_must_fire: [G1]
+
+  - id: finished-stable
+    package: TODO   # small, widely used utility with no release in 4+ years, no vulns
+    version: null
+    category: finished-stable
+    set: tuning
+    curated: true
+    expected:
+      verdict: ADOPT
+      rules_must_not_fire: [R3]
+      must_mention: ["no recent releases but no known issues"]
+
+  - id: abandoned
+    package: TODO   # archived repo or no release in years AND open vulns
+    version: null
+    category: abandoned
+    set: tuning
+    curated: true
+    expected:
+      verdict: ADOPT_WITH_CONDITIONS   # or AVOID if it also has unfixed High vulns
+      rules_must_fire: [R3]
+
+  - id: deprecated
+    package: request   # deprecated in 2020
+    version: null
+    category: deprecated
+    set: tuning
+    curated: true
+    expected:
+      verdict: AVOID
+      rules_must_fire: [G3]
+      must_mention: ["deprecated", "replacement"]
+
+  - id: strong-copyleft
+    package: TODO   # an npm package licensed AGPL or GPL
+    version: null
+    category: license
+    set: tuning
+    curated: false
+    expected:
+      verdict: ADOPT_WITH_CONDITIONS
+      rules_must_fire: [R2]
+
+  - id: no-license
+    package: TODO   # package with no license field
+    version: null
+    category: license
+    set: holdout
+    curated: false
+    expected:
+      verdict: ADOPT_WITH_CONDITIONS
+      rules_must_fire: [R2]
+
+  - id: no-repo
+    package: TODO   # package with no linked repository
+    version: null
+    category: missing-data
+    set: holdout
+    curated: false
+    expected:
+      verdict: ADOPT_WITH_CONDITIONS
+      facts:
+        - "summary.confidence != HIGH"
+
+  - id: unfixed-high
+    package: TODO   # version with a High vuln and no fixed version
+    version: TODO
+    category: unfixed-vuln
+    set: holdout
+    curated: false
+    expected:
+      verdict: AVOID
+      rules_must_fire: [G2]
+
+  - id: react-latest
+    package: react
+    version: null
+    category: healthy-popular
+    set: holdout
+    curated: false
+    expected:
+      verdict: ADOPT
+
+  - id: transitive-fixable
+    package: TODO   # clean root, vulnerable transitive dep fixed upstream
+    version: TODO
+    category: transitive-vuln
+    set: tuning
+    curated: false
+    expected:
+      verdict: ADOPT_WITH_CONDITIONS
+      facts:
+        - "fix.transitiveOnly exists"
