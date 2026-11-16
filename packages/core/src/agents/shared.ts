@@ -30,13 +30,16 @@ export async function runAgent<T>(
   body: (ctx: AgentContext) => Promise<AgentOutcome<T>>,
 ): Promise<AgentResult<T>> {
   const started = deps.now();
-  const sources: SourceRef[] = [];
+  // Slots are reserved in call order, not completion order, so parallel requests still give
+  // deterministic `sources` (replay must be byte-identical). Failed calls leave an empty slot.
+  const slots: (SourceRef | undefined)[] = [];
   const warnings: string[] = [];
   const ctx: AgentContext = {
     warnings,
     async fetch(req) {
+      const slot = slots.push(undefined) - 1;
       const res = await deps.fetcher.fetch(req);
-      sources.push(res.source);
+      slots[slot] = res.source;
       return res;
     },
   };
@@ -58,7 +61,7 @@ export async function runAgent<T>(
     durationMs: Math.max(0, deps.now().getTime() - started.getTime()),
     data: outcome.data,
     warnings,
-    sources,
+    sources: slots.filter((s): s is SourceRef => s !== undefined),
   };
 }
 

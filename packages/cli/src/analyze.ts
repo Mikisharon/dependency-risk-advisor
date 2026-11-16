@@ -3,13 +3,15 @@ import {
   parser,
   recordingFetcher,
   replayFetcher,
+  vulnerability,
   type AgentDeps,
   type AgentName,
+  type AgentResult,
   type Fetcher,
 } from "@dra/core";
 
 const AGENTS: AgentName[] = ["parser", "vulnerability", "health", "fix", "summary"];
-const IMPLEMENTED: AgentName[] = ["parser"];
+const IMPLEMENTED: AgentName[] = ["parser", "vulnerability"];
 
 export interface AnalyzeArgs {
   name: string;
@@ -82,10 +84,32 @@ export async function runAnalyze(argv: string[]): Promise<{ output: unknown; exi
   }
 
   const deps: AgentDeps = { fetcher: makeFetcher(args), now: () => new Date() };
-  const parsed = await parser.analyze({ name: args.name, version: args.version }, deps);
+  const results: Partial<Record<AgentName, AgentResult<unknown>>> = {};
 
-  const results = { parser: parsed };
-  const output = only.length === 1 ? results[only[0] as keyof typeof results] : results;
-  const exitCode = Object.values(results).some((r) => r.status === "failed") ? 1 : 0;
+  // Parser always runs: every other agent needs its tree.
+  const parsed = await parser.analyze({ name: args.name, version: args.version }, deps);
+  results.parser = parsed;
+
+  if (only.includes("vulnerability")) {
+    results.vulnerability = parsed.data
+      ? await vulnerability.analyze(parsed.data, deps)
+      : skipped("vulnerability", deps, "Skipped: the parser failed, so there is no dependency tree to scan");
+  }
+
+  const shown = only.map((a) => [a, results[a]] as const);
+  const output = shown.length === 1 ? shown[0]![1] : Object.fromEntries(shown);
+  const exitCode = shown.some(([, r]) => r?.status === "failed") ? 1 : 0;
   return { output, exitCode };
+}
+
+function skipped(agent: AgentName, deps: AgentDeps, warning: string): AgentResult<never> {
+  return {
+    agent,
+    status: "failed",
+    startedAt: deps.now().toISOString(),
+    durationMs: 0,
+    data: null,
+    warnings: [warning],
+    sources: [],
+  };
 }

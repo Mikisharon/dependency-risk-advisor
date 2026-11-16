@@ -57,4 +57,19 @@ describe("runAnalyze", () => {
     await expect(runAnalyze(["express", "--only", "health"])).rejects.toThrow(/Not implemented yet: health/);
     await expect(runAnalyze(["express"])).rejects.toThrow(/Not implemented yet/);
   });
+
+  it("skips vulnerability (failed, no network) when the parser failed", async () => {
+    const { output, exitCode } = await runAnalyze([
+      "zz-no-such-pkg-xq",
+      "--only",
+      "parser,vulnerability",
+      "--replay",
+      FIXTURES + "not-found",
+    ]);
+    expect(exitCode).toBe(1);
+    expect(output).toMatchObject({
+      parser: { status: "failed" },
+      vulnerability: { status: "failed", sources: [], warnings: [expect.stringMatching(/^Skipped/)] },
+    });
+  });
 });
