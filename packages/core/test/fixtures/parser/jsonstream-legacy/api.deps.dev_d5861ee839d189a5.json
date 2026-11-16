@@ -1,0 +1,610 @@
+{
+  "key": "GET https://api.deps.dev/v3/systems/npm/packages/JSONStream da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  "method": "GET",
+  "url": "https://api.deps.dev/v3/systems/npm/packages/JSONStream",
+  "requestBody": null,
+  "status": 200,
+  "fetchedAt": "2026-11-16T08:18:24.692Z",
+  "body": {
+    "packageKey": {
+      "system": "NPM",
+      "name": "JSONStream"
+    },
+    "versions": [
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.0.0"
+        },
+        "publishedAt": "2011-09-23T11:01:40Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.1.0"
+        },
+        "publishedAt": "2011-09-23T12:45:34Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.1.1"
+        },
+        "publishedAt": "2011-09-26T02:57:57Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.1.2"
+        },
+        "publishedAt": "2011-10-05T11:53:45Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.1.3"
+        },
+        "publishedAt": "2012-02-02T01:38:16Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.10.0"
+        },
+        "publishedAt": "2014-11-23T22:46:55Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.2.0"
+        },
+        "publishedAt": "2012-02-23T09:51:21Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.2.1"
+        },
+        "publishedAt": "2012-04-09T23:10:23Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.2.2"
+        },
+        "publishedAt": "2012-05-08T23:39:06Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.2.3"
+        },
+        "publishedAt": "2012-06-14T02:54:00Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.3.0"
+        },
+        "publishedAt": "2012-06-14T11:22:01Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.3.1"
+        },
+        "publishedAt": "2012-07-16T01:17:23Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.3.2"
+        },
+        "publishedAt": "2012-09-07T11:44:51Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.3.3"
+        },
+        "publishedAt": "2012-09-07T11:57:34Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.4.0"
+        },
+        "publishedAt": "2012-09-08T19:39:09Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.4.1"
+        },
+        "publishedAt": "2012-09-09T13:45:51Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.4.2"
+        },
+        "publishedAt": "2012-09-20T15:02:47Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.4.3"
+        },
+        "publishedAt": "2012-12-19T20:25:22Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.4.4"
+        },
+        "publishedAt": "2013-03-14T21:44:19Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.5.0"
+        },
+        "publishedAt": "2013-03-16T01:52:31Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.6.0"
+        },
+        "publishedAt": "2013-03-16T02:47:17Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.6.1"
+        },
+        "publishedAt": "2013-03-17T05:30:18Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.6.2"
+        },
+        "publishedAt": "2013-03-17T05:38:07Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.6.3"
+        },
+        "publishedAt": "2013-04-01T14:20:32Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.6.4"
+        },
+        "publishedAt": "2013-04-01T14:36:52Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.7.0"
+        },
+        "publishedAt": "2013-09-01T11:02:17Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.7.1"
+        },
+        "publishedAt": "2013-09-01T11:04:04Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.7.2"
+        },
+        "publishedAt": "2014-04-13T00:19:36Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.7.3"
+        },
+        "publishedAt": "2014-04-30T12:09:51Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.7.4"
+        },
+        "publishedAt": "2014-05-13T13:30:04Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.8.0"
+        },
+        "publishedAt": "2014-02-13T02:40:35Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.8.1"
+        },
+        "publishedAt": "2014-05-13T14:00:09Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.8.2"
+        },
+        "publishedAt": "2014-05-13T14:03:54Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.8.3"
+        },
+        "publishedAt": "2014-06-10T14:17:09Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.8.4"
+        },
+        "publishedAt": "2014-06-27T06:08:48Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "0.9.0"
+        },
+        "publishedAt": "2014-08-04T19:15:52Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.0.2"
+        },
+        "publishedAt": "2015-05-07T19:59:49Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.0.3"
+        },
+        "publishedAt": "2015-05-07T20:00:27Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.0.4"
+        },
+        "publishedAt": "2015-05-21T07:55:03Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.0.5"
+        },
+        "publishedAt": "2015-09-17T09:36:42Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.0.6"
+        },
+        "publishedAt": "2015-09-17T09:39:59Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.0.7"
+        },
+        "publishedAt": "2015-11-19T02:30:53Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.1.1"
+        },
+        "publishedAt": "2016-03-02T06:40:47Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.1.2"
+        },
+        "publishedAt": "2016-06-09T22:58:38Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.1.3"
+        },
+        "publishedAt": "2016-06-30T01:22:42Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.1.4"
+        },
+        "publishedAt": "2016-07-30T03:22:53Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.2.0"
+        },
+        "publishedAt": "2016-09-24T20:43:39Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.2.1"
+        },
+        "publishedAt": "2016-09-24T21:19:15Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.3.0"
+        },
+        "publishedAt": "2016-12-15T23:41:01Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.3.1"
+        },
+        "publishedAt": "2017-02-25T03:07:44Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.3.2"
+        },
+        "publishedAt": "2017-12-17T20:15:07Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.3.3"
+        },
+        "publishedAt": "2018-05-22T22:42:33Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.3.4"
+        },
+        "publishedAt": "2018-08-13T11:26:42Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "JSONStream",
+          "version": "1.3.5"
+        },
+        "publishedAt": "2018-10-14T01:24:01Z",
+        "isDefault": true,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      }
+    ]
+  }
+}

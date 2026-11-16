@@ -13,6 +13,7 @@
   "scripts": {
     "build": "tsc -b packages/core packages/cli packages/worker",
     "clean": "tsc -b --clean packages/core packages/cli packages/worker",
+    "analyze": "tsc -b packages/cli && node packages/cli/dist/index.js analyze",
     "test": "vitest run",
     "test:watch": "vitest"
   },

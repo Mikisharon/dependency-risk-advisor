@@ -1,0 +1,9 @@
+{
+  "key": "GET https://api.deps.dev/v3/systems/npm/packages/zz-no-such-pkg-xq da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  "method": "GET",
+  "url": "https://api.deps.dev/v3/systems/npm/packages/zz-no-such-pkg-xq",
+  "requestBody": null,
+  "status": 404,
+  "fetchedAt": "2026-11-16T08:18:24.064Z",
+  "bodyText": "package not found"
+}

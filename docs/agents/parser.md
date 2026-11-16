@@ -6,7 +6,7 @@
 Turn a package name (and optional version) into a resolved, concrete dependency tree.
 
 ## Steps
-1. **Normalize the name.** Trim, lowercase, validate against npm naming rules. Scoped names (`@scope/pkg`) must be percent-encoded in URLs (`%40scope%2Fpkg`).
+1. **Normalize the name.** Trim and validate against npm naming rules. Do **not** lowercase: npm names are case-sensitive, and legacy packages such as `JSONStream` exist alongside different lowercase packages (`jsonstream`), so lowercasing would analyze the wrong package. Uppercase letters are accepted because older packages use them. Scoped names (`@scope/pkg`) must be percent-encoded in URLs (`%40scope%2Fpkg`).
 2. **Resolve the version.**
    - No version given: `GET https://api.deps.dev/v3/systems/npm/packages/{name}` and pick the version with `isDefault: true`.
    - Version given: confirm it exists in that list. If not, fail with warning "Version X not found".
