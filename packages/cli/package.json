@@ -1,0 +1,15 @@
+{
+  "name": "@dra/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "dra": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@dra/core": "*"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "dependency-risk-advisor",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/cli",
+    "packages/worker"
+  ],
+  "scripts": {
+    "build": "tsc -b packages/core packages/cli packages/worker",
+    "clean": "tsc -b --clean packages/core packages/cli packages/worker",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}
