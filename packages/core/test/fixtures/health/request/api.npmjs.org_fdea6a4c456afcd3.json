@@ -1,0 +1,14 @@
+{
+  "key": "GET https://api.npmjs.org/downloads/point/last-week/request da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  "method": "GET",
+  "url": "https://api.npmjs.org/downloads/point/last-week/request",
+  "requestBody": null,
+  "status": 200,
+  "fetchedAt": "2026-11-16T08:44:25.395Z",
+  "body": {
+    "downloads": 13429528,
+    "start": "2026-11-09",
+    "end": "2026-11-15",
+    "package": "request"
+  }
+}

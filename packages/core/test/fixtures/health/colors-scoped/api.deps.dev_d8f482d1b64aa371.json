@@ -1,0 +1,60 @@
+{
+  "key": "GET https://api.deps.dev/v3/systems/npm/packages/%40colors%2Fcolors da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  "method": "GET",
+  "url": "https://api.deps.dev/v3/systems/npm/packages/%40colors%2Fcolors",
+  "requestBody": null,
+  "status": 200,
+  "fetchedAt": "2026-11-16T08:44:26.102Z",
+  "body": {
+    "packageKey": {
+      "system": "NPM",
+      "name": "@colors/colors"
+    },
+    "versions": [
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "@colors/colors",
+          "version": "1.4.0"
+        },
+        "publishedAt": "2022-02-12T06:40:43Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "@colors/colors",
+          "version": "1.5.0"
+        },
+        "publishedAt": "2022-02-12T07:39:04Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "@colors/colors",
+          "version": "1.6.0"
+        },
+        "publishedAt": "2023-07-10T05:16:15Z",
+        "isDefault": false,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      },
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "@colors/colors",
+          "version": "1.6.1"
+        },
+        "publishedAt": "2026-09-07T03:51:27Z",
+        "isDefault": true,
+        "isDeprecated": false,
+        "deprecatedReason": ""
+      }
+    ]
+  }
+}

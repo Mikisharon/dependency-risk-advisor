@@ -1,0 +1,14 @@
+{
+  "key": "GET https://api.npmjs.org/downloads/point/last-week/%40colors%2Fcolors da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  "method": "GET",
+  "url": "https://api.npmjs.org/downloads/point/last-week/%40colors%2Fcolors",
+  "requestBody": null,
+  "status": 200,
+  "fetchedAt": "2026-11-16T08:44:26.961Z",
+  "body": {
+    "downloads": 90015657,
+    "start": "2026-11-09",
+    "end": "2026-11-15",
+    "package": "@colors/colors"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "key": "GET https://api.deps.dev/v3/systems/npm/packages/request/versions/2.88.2 da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  "method": "GET",
+  "url": "https://api.deps.dev/v3/systems/npm/packages/request/versions/2.88.2",
+  "requestBody": null,
+  "status": 200,
+  "fetchedAt": "2026-11-16T08:44:25.399Z",
+  "body": {
+    "versionKey": {
+      "system": "NPM",
+      "name": "request",
+      "version": "2.88.2"
+    },
+    "publishedAt": "2020-02-11T16:35:36Z",
+    "isDefault": true,
+    "isDeprecated": true,
+    "deprecatedReason": "request has been deprecated, see https://github.com/request/request/issues/3142",
+    "licenses": [
+      "Apache-2.0"
+    ],
+    "advisoryKeys": [
+      {
+        "id": "GHSA-p8p7-x288-28g6"
+      }
+    ],
+    "links": [
+      {
+        "label": "HOMEPAGE",
+        "url": "https://github.com/request/request#readme"
+      },
+      {
+        "label": "ISSUE_TRACKER",
+        "url": "http://github.com/request/request/issues"
+      },
+      {
+        "label": "ORIGIN",
+        "url": "https://registry.npmjs.org/request/2.88.2"
+      },
+      {
+        "label": "SOURCE_REPO",
+        "url": "git+https://github.com/request/request.git"
+      }
+    ],
+    "slsaProvenances": [],
+    "attestations": [],
+    "registries": [
+      "https://registry.npmjs.org/"
+    ],
+    "relatedProjects": [
+      {
+        "projectKey": {
+          "id": "github.com/request/request"
+        },
+        "relationProvenance": "UNVERIFIED_METADATA",
+        "relationType": "ISSUE_TRACKER"
+      },
+      {
+        "projectKey": {
+          "id": "github.com/request/request"
+        },
+        "relationProvenance": "UNVERIFIED_METADATA",
+        "relationType": "SOURCE_REPO"
+      }
+    ]
+  }
+}

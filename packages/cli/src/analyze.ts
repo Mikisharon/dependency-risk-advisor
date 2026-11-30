@@ -1,4 +1,6 @@
+import { existsSync, readdirSync } from "node:fs";
 import {
+  health,
   liveFetcher,
   parser,
   recordingFetcher,
@@ -11,7 +13,7 @@ import {
 } from "@dra/core";
 
 const AGENTS: AgentName[] = ["parser", "vulnerability", "health", "fix", "summary"];
-const IMPLEMENTED: AgentName[] = ["parser", "vulnerability"];
+const IMPLEMENTED: AgentName[] = ["parser", "vulnerability", "health"];
 
 export interface AnalyzeArgs {
   name: string;
@@ -90,16 +92,41 @@ export async function runAnalyze(argv: string[]): Promise<{ output: unknown; exi
   const parsed = await parser.analyze({ name: args.name, version: args.version }, deps);
   results.parser = parsed;
 
-  if (only.includes("vulnerability")) {
-    results.vulnerability = parsed.data
-      ? await vulnerability.analyze(parsed.data, deps)
-      : skipped("vulnerability", deps, "Skipped: the parser failed, so there is no dependency tree to scan");
-  }
+  // Vulnerability ∥ Health (PRD §5 data flow).
+  const tree = parsed.data;
+  const noTree = "Skipped: the parser failed, so there is no resolved package to analyze";
+  const [vulns, healthResult] = await Promise.all([
+    only.includes("vulnerability")
+      ? tree
+        ? vulnerability.analyze(tree, deps)
+        : skipped("vulnerability", deps, noTree)
+      : undefined,
+    only.includes("health")
+      ? tree
+        ? health.analyze(tree.root, deps, { githubToken: githubTokenFor(args) })
+        : skipped("health", deps, noTree)
+      : undefined,
+  ]);
+  if (vulns) results.vulnerability = vulns;
+  if (healthResult) results.health = healthResult;
 
   const shown = only.map((a) => [a, results[a]] as const);
   const output = shown.length === 1 ? shown[0]![1] : Object.fromEntries(shown);
   const exitCode = shown.some(([, r]) => r?.status === "failed") ? 1 : 0;
   return { output, exitCode };
+}
+
+/**
+ * Live/record: GITHUB_TOKEN from the environment (CLAUDE.md rule 5). Replay: GitHub is "available"
+ * exactly when the fixture folder holds recorded GitHub responses, so a replay reproduces its
+ * recording regardless of the current environment. The placeholder is never sent anywhere.
+ */
+function githubTokenFor(args: AnalyzeArgs): string | null {
+  if (args.replay) {
+    const recorded = existsSync(args.replay) && readdirSync(args.replay).some((f) => f.startsWith("api.github.com_"));
+    return recorded ? "replay" : null;
+  }
+  return process.env.GITHUB_TOKEN?.trim() || null;
 }
 
 function skipped(agent: AgentName, deps: AgentDeps, warning: string): AgentResult<never> {

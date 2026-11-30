@@ -54,7 +54,7 @@ describe("runAnalyze", () => {
   });
 
   it("refuses agents that are not implemented yet", async () => {
-    await expect(runAnalyze(["express", "--only", "health"])).rejects.toThrow(/Not implemented yet: health/);
+    await expect(runAnalyze(["express", "--only", "fix"])).rejects.toThrow(/Not implemented yet: fix/);
     await expect(runAnalyze(["express"])).rejects.toThrow(/Not implemented yet/);
   });
 

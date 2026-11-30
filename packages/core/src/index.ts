@@ -5,3 +5,6 @@ export * as parser from "./agents/parser.js";
 export type { ParserInput } from "./agents/parser.js";
 export * as vulnerability from "./agents/vulnerability.js";
 export { cvss3BaseScore } from "./cvss.js";
+export * as health from "./agents/health.js";
+export type { HealthOptions } from "./agents/health.js";
+export { classifyLicense } from "./license.js";

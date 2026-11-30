@@ -33,7 +33,9 @@ Note: the npm registry document for large packages can be several MB. In the Wor
 For SPDX expressions with `OR`, use the most permissive option; with `AND`, the most restrictive.
 
 ## Failure handling
-Each signal is independent. A failed source sets that signal to `{ value: null, source: null }` and adds a warning. Status is `partial` if any signal is null due to failure, `failed` only if every source failed.
+Each signal is independent. A failed source sets that signal to `{ value: null, source: null }` and adds a warning. Status is `partial` if any signal is null due to failure **or could not be determined** — no linked source repository, a repository GitHub signals can't be read for (no `GITHUB_TOKEN`, or not hosted on github.com), or a required field missing from a successful response. A project that simply has no OpenSSF Scorecard does not make the result partial. Status is `failed` only if every source failed. (The `no-repo` eval case relies on this: missing repo data must lower confidence.)
+
+`source` semantics: a non-null `source` with a null `value` means the source was checked and the answer is "none" (e.g. not deprecated, no license declared). `source: null` means unknown.
 
 ## Acceptance tests
 - `express` → permissive, not deprecated, repo resolved, downloads > 1,000,000.

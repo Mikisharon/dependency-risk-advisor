@@ -1,0 +1,62 @@
+{
+  "key": "GET https://api.deps.dev/v3/systems/npm/packages/%40colors%2Fcolors/versions/1.6.1 da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  "method": "GET",
+  "url": "https://api.deps.dev/v3/systems/npm/packages/%40colors%2Fcolors/versions/1.6.1",
+  "requestBody": null,
+  "status": 200,
+  "fetchedAt": "2026-11-16T08:44:26.359Z",
+  "body": {
+    "versionKey": {
+      "system": "NPM",
+      "name": "@colors/colors",
+      "version": "1.6.1"
+    },
+    "publishedAt": "2026-09-07T03:51:27Z",
+    "isDefault": true,
+    "isDeprecated": false,
+    "deprecatedReason": "",
+    "licenses": [
+      "MIT"
+    ],
+    "advisoryKeys": [],
+    "links": [
+      {
+        "label": "HOMEPAGE",
+        "url": "https://github.com/DABH/colors.js"
+      },
+      {
+        "label": "ISSUE_TRACKER",
+        "url": "https://github.com/DABH/colors.js/issues"
+      },
+      {
+        "label": "ORIGIN",
+        "url": "https://registry.npmjs.org/@colors%2Fcolors/1.6.1"
+      },
+      {
+        "label": "SOURCE_REPO",
+        "url": "git+ssh://git@github.com/DABH/colors.js.git"
+      }
+    ],
+    "slsaProvenances": [],
+    "attestations": [],
+    "registries": [
+      "https://registry.npmjs.org/"
+    ],
+    "relatedProjects": [
+      {
+        "projectKey": {
+          "id": "github.com/dabh/colors.js"
+        },
+        "relationProvenance": "UNVERIFIED_METADATA",
+        "relationType": "ISSUE_TRACKER"
+      },
+      {
+        "projectKey": {
+          "id": "github.com/dabh/colors.js"
+        },
+        "relationProvenance": "UNVERIFIED_METADATA",
+        "relationType": "SOURCE_REPO"
+      }
+    ]
+  }
+}
