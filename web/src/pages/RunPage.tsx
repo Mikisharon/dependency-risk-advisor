@@ -4,7 +4,7 @@ import { Evidence, type TabId } from "../components/Evidence";
 import { Lanes } from "../components/Lanes";
 import { VerdictCard } from "../components/VerdictCard";
 import { Pkg } from "../components/common";
-import { WORKER_URL, loadCuratedRun } from "../lib/data";
+import { API_URL, loadCuratedRun } from "../lib/data";
 import { AGENTS, initialLanes, runLive, type Lanes as LanesState, type LiveState } from "../lib/orchestrator";
 import { href } from "../lib/router";
 
@@ -54,7 +54,7 @@ export function LiveRun({ name, version }: { name: string; version: string | nul
   useEffect(() => {
     const id = ++runId.current;
     setState(null);
-    runLive({ name, version }, { baseUrl: WORKER_URL, onUpdate: (s) => id === runId.current && setState(s) }).then(
+    runLive({ name, version }, { baseUrl: API_URL, onUpdate: (s) => id === runId.current && setState(s) }).then(
       (s) => id === runId.current && setState(s),
     );
   }, [name, version]);
@@ -75,7 +75,7 @@ export function LiveRun({ name, version }: { name: string; version: string | nul
               <strong>No verdict.</strong> {/[.!?]$/.test(state.fatal) ? state.fatal : `${state.fatal}.`}{" "}
               {/unreachable/.test(state.fatal) ? (
                 <>
-                  Check that the Worker is running at <code>{WORKER_URL}</code>.
+                  Check that the Worker is running at <code>{API_URL}</code>.
                 </>
               ) : (
                 <a href={href.home()}>Try another package</a>

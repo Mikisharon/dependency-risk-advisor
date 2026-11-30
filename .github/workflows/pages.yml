@@ -1,0 +1,80 @@
+# Build the web app and deploy it to GitHub Pages:
+#   https://mikisharon.github.io/dependency-risk-advisor/
+#
+# One-time setup in the repository settings:
+#   - Settings → Pages → Build and deployment → Source: GitHub Actions
+#   - Settings → Secrets and variables → Actions → Variables: VITE_API_URL = the Worker URL
+#     (e.g. https://dependency-risk-advisor.<account>.workers.dev). It is public, not a secret.
+name: Deploy web to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; don't cancel a deployment that is already running.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check VITE_API_URL
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+        run: |
+          if [ -z "$VITE_API_URL" ]; then
+            echo "::error::Repository variable VITE_API_URL is not set (Settings → Secrets and variables → Actions → Variables)."
+            exit 1
+          fi
+
+      - name: Install
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      # Copies curated runs to web/public/data/runs/ after checking each one against the
+      # guardrails; a run that fails them fails the deploy.
+      - name: Publish curated runs
+        run: |
+          if [ -d runs ]; then
+            npm run publish-runs
+          else
+            echo "No runs/ folder yet; the site will show no curated reviews."
+          fi
+
+      - name: Build web
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+        run: npm run web:build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

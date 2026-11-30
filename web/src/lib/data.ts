@@ -1,11 +1,13 @@
-// Static data: curated runs published by `npm run publish-runs` into public/data/runs/, and the
+// Static data: curated runs published by `npm run publish-runs` into public/data/runs/ (fetched
+// under the Vite base, e.g. /dependency-risk-advisor/data/runs/…), and the
 // eval report(s) bundled from eval/results/<rulesVersion>/report.json at build time.
 
 import type { RunResult } from "@dra/core/edge";
 
 const BASE = import.meta.env.BASE_URL;
 
-export const WORKER_URL: string = import.meta.env.VITE_WORKER_URL ?? "http://127.0.0.1:8787";
+/** The Worker (API) base URL, fixed at build time from VITE_API_URL. */
+export const API_URL: string = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8787").replace(/\/+$/, "");
 
 export interface CuratedEntry {
   name: string;
