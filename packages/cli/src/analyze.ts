@@ -1,6 +1,10 @@
 import { existsSync, readdirSync } from "node:fs";
 import {
+  fix,
   health,
+  summary,
+  thresholds,
+  type RunResult,
   liveFetcher,
   parser,
   recordingFetcher,
@@ -13,7 +17,6 @@ import {
 } from "@dra/core";
 
 const AGENTS: AgentName[] = ["parser", "vulnerability", "health", "fix", "summary"];
-const IMPLEMENTED: AgentName[] = ["parser", "vulnerability", "health"];
 
 export interface AnalyzeArgs {
   name: string;
@@ -68,7 +71,7 @@ export function parseAnalyzeArgs(argv: string[]): AnalyzeArgs {
   return { ...parseSpec(spec), only, record, replay };
 }
 
-function makeFetcher(args: AnalyzeArgs): Fetcher {
+export function makeFetcher(args: Pick<AnalyzeArgs, "record" | "replay">): Fetcher {
   if (args.replay) return replayFetcher(args.replay);
   if (args.record) return recordingFetcher(args.record);
   return liveFetcher();
@@ -78,42 +81,96 @@ function makeFetcher(args: AnalyzeArgs): Fetcher {
 export async function runAnalyze(argv: string[]): Promise<{ output: unknown; exitCode: number }> {
   const args = parseAnalyzeArgs(argv);
   const only = args.only ?? AGENTS;
-  const missing = only.filter((a) => !IMPLEMENTED.includes(a));
-  if (missing.length) {
-    throw new Error(
-      `Not implemented yet: ${missing.join(", ")}. Available now: --only ${IMPLEMENTED.join(",")}`,
-    );
+  const deps: AgentDeps = { fetcher: makeFetcher(args), now: () => new Date() };
+  const run = await runPipeline(args, deps, needed(only));
+
+  if (args.only === null) {
+    const result = toRunResult(args, deps, run, "live");
+    const exitCode = AGENTS.some((a) => result[a].status === "failed") ? 1 : 0;
+    return { output: result, exitCode };
   }
 
-  const deps: AgentDeps = { fetcher: makeFetcher(args), now: () => new Date() };
-  const results: Partial<Record<AgentName, AgentResult<unknown>>> = {};
+  const shown = only.map((a) => [a, run[a]] as const);
+  const output = shown.length === 1 ? shown[0]![1] : Object.fromEntries(shown);
+  const exitCode = shown.some(([, r]) => r?.status === "failed") ? 1 : 0;
+  return { output, exitCode };
+}
 
-  // Parser always runs: every other agent needs its tree.
-  const parsed = await parser.analyze({ name: args.name, version: args.version }, deps);
-  results.parser = parsed;
+/** The full pipeline as a RunResult (used by analyze and curate). */
+export async function buildRun(
+  args: Pick<AnalyzeArgs, "name" | "version" | "replay">,
+  deps: AgentDeps,
+  mode: RunResult["mode"],
+): Promise<RunResult> {
+  return toRunResult(args, deps, await runPipeline(args, deps, needed(AGENTS)), mode);
+}
 
-  // Vulnerability ∥ Health (PRD §5 data flow).
-  const tree = parsed.data;
+function toRunResult(
+  args: Pick<AnalyzeArgs, "name" | "version">,
+  deps: AgentDeps,
+  run: PipelineResults,
+  mode: RunResult["mode"],
+): RunResult {
+  return {
+    schemaVersion: 1,
+    mode,
+    input: { name: args.name, version: args.version },
+    parser: run.parser!,
+    vulnerability: run.vulnerability!,
+    health: run.health!,
+    fix: run.fix!,
+    summary: run.summary!,
+    generatedAt: deps.now().toISOString(),
+    rulesVersion: thresholds.rulesVersion,
+  };
+}
+
+/** Requested agents plus everything they depend on (PRD §5: Parser → (Vuln ∥ Health) → Fix → Summary). */
+function needed(only: AgentName[]): Set<AgentName> {
+  const set = new Set<AgentName>(["parser", ...only]);
+  if (set.has("summary")) ["vulnerability", "health", "fix"].forEach((a) => set.add(a as AgentName));
+  if (set.has("fix")) set.add("vulnerability");
+  return set;
+}
+
+type PipelineResults = Partial<{ [K in AgentName]: RunResult[K] }>;
+
+async function runPipeline(args: Pick<AnalyzeArgs, "name" | "version" | "replay">, deps: AgentDeps, agents: Set<AgentName>): Promise<PipelineResults> {
+  const out: PipelineResults = {};
+  out.parser = await parser.analyze({ name: args.name, version: args.version }, deps);
+  const tree = out.parser.data;
   const noTree = "Skipped: the parser failed, so there is no resolved package to analyze";
+
   const [vulns, healthResult] = await Promise.all([
-    only.includes("vulnerability")
+    agents.has("vulnerability")
       ? tree
         ? vulnerability.analyze(tree, deps)
         : skipped("vulnerability", deps, noTree)
       : undefined,
-    only.includes("health")
+    agents.has("health")
       ? tree
         ? health.analyze(tree.root, deps, { githubToken: githubTokenFor(args) })
         : skipped("health", deps, noTree)
       : undefined,
   ]);
-  if (vulns) results.vulnerability = vulns;
-  if (healthResult) results.health = healthResult;
+  if (vulns) out.vulnerability = vulns;
+  if (healthResult) out.health = healthResult;
 
-  const shown = only.map((a) => [a, results[a]] as const);
-  const output = shown.length === 1 ? shown[0]![1] : Object.fromEntries(shown);
-  const exitCode = shown.some(([, r]) => r?.status === "failed") ? 1 : 0;
-  return { output, exitCode };
+  if (agents.has("fix")) {
+    const v = out.vulnerability?.data;
+    out.fix =
+      tree && v
+        ? await fix.analyze({ tree, vulnerabilities: v }, deps)
+        : skipped("fix", deps, tree ? "Skipped: the vulnerability agent failed, so there are no findings to fix" : noTree);
+  }
+
+  if (agents.has("summary")) {
+    out.summary = await summary.analyze(
+      { parser: out.parser, vulnerability: out.vulnerability!, health: out.health!, fix: out.fix! },
+      deps,
+    );
+  }
+  return out;
 }
 
 /**
@@ -121,7 +178,7 @@ export async function runAnalyze(argv: string[]): Promise<{ output: unknown; exi
  * exactly when the fixture folder holds recorded GitHub responses, so a replay reproduces its
  * recording regardless of the current environment. The placeholder is never sent anywhere.
  */
-function githubTokenFor(args: AnalyzeArgs): string | null {
+export function githubTokenFor(args: Pick<AnalyzeArgs, "replay">): string | null {
   if (args.replay) {
     const recorded = existsSync(args.replay) && readdirSync(args.replay).some((f) => f.startsWith("api.github.com_"));
     return recorded ? "replay" : null;

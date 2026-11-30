@@ -31,10 +31,13 @@ cases:
       verdict: ADOPT_WITH_CONDITIONS
       rules_must_fire: [R1]
       rules_must_not_fire: [G1, G2]
+      # Was 4.17.21 / patch. Changed 2026-11-30 after upstream data changed, not after tuning:
+      # GHSA-r5fr-rjxr-66jc (High, published 2026-04-01) is fixed only in 4.18.0, which npm marks
+      # deprecated ("Bad release"), so the lowest version resolving all High findings is 4.18.1.
       facts:
-        - "fix.recommended.targetVersion == 4.17.21"
-        - "fix.recommended.semverJump == patch"
-      must_mention: ["upgrade to 4.17.21", "prototype pollution"]
+        - "fix.recommended.targetVersion == 4.18.1"
+        - "fix.recommended.semverJump == minor"
+      must_mention: ["upgrade to 4.18.1", "prototype pollution"]
 
   - id: ua-parser-js-0.7.29
     package: ua-parser-js

@@ -1,0 +1,24 @@
+{
+  "key": "GET https://api.deps.dev/v3/systems/npm/packages/lodash/versions/4.17.15:dependencies da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  "method": "GET",
+  "url": "https://api.deps.dev/v3/systems/npm/packages/lodash/versions/4.17.15:dependencies",
+  "requestBody": null,
+  "status": 200,
+  "fetchedAt": "2026-11-30T10:24:31.225Z",
+  "body": {
+    "nodes": [
+      {
+        "versionKey": {
+          "system": "NPM",
+          "name": "lodash",
+          "version": "4.17.15"
+        },
+        "bundled": false,
+        "relation": "SELF",
+        "errors": []
+      }
+    ],
+    "edges": [],
+    "error": ""
+  }
+}

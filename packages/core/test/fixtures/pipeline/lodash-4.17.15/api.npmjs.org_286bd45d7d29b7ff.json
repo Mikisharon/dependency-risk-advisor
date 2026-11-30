@@ -1,0 +1,14 @@
+{
+  "key": "GET https://api.npmjs.org/downloads/point/last-week/lodash da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  "method": "GET",
+  "url": "https://api.npmjs.org/downloads/point/last-week/lodash",
+  "requestBody": null,
+  "status": 200,
+  "fetchedAt": "2026-11-30T10:24:31.294Z",
+  "body": {
+    "downloads": 193879263,
+    "start": "2026-11-23",
+    "end": "2026-11-29",
+    "package": "lodash"
+  }
+}

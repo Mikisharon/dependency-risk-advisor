@@ -1,0 +1,78 @@
+{
+  "key": "GET https://api.deps.dev/v3/systems/npm/packages/lodash/versions/4.17.15 da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  "method": "GET",
+  "url": "https://api.deps.dev/v3/systems/npm/packages/lodash/versions/4.17.15",
+  "requestBody": null,
+  "status": 200,
+  "fetchedAt": "2026-11-30T10:24:31.322Z",
+  "body": {
+    "versionKey": {
+      "system": "NPM",
+      "name": "lodash",
+      "version": "4.17.15"
+    },
+    "publishedAt": "2019-07-19T02:28:46Z",
+    "isDefault": false,
+    "isDeprecated": false,
+    "deprecatedReason": "",
+    "licenses": [
+      "MIT"
+    ],
+    "advisoryKeys": [
+      {
+        "id": "GHSA-29mw-wpgm-hmr9"
+      },
+      {
+        "id": "GHSA-35jh-r3h4-6jhm"
+      },
+      {
+        "id": "GHSA-p6mc-m468-83gw"
+      },
+      {
+        "id": "GHSA-r5fr-rjxr-66jc"
+      },
+      {
+        "id": "GHSA-xxjr-mmjv-4gpg"
+      }
+    ],
+    "links": [
+      {
+        "label": "HOMEPAGE",
+        "url": "https://lodash.com/"
+      },
+      {
+        "label": "ISSUE_TRACKER",
+        "url": "https://github.com/lodash/lodash/issues"
+      },
+      {
+        "label": "ORIGIN",
+        "url": "https://registry.npmjs.org/lodash/4.17.15"
+      },
+      {
+        "label": "SOURCE_REPO",
+        "url": "git+https://github.com/lodash/lodash.git"
+      }
+    ],
+    "slsaProvenances": [],
+    "attestations": [],
+    "registries": [
+      "https://registry.npmjs.org/"
+    ],
+    "relatedProjects": [
+      {
+        "projectKey": {
+          "id": "github.com/lodash/lodash"
+        },
+        "relationProvenance": "UNVERIFIED_METADATA",
+        "relationType": "ISSUE_TRACKER"
+      },
+      {
+        "projectKey": {
+          "id": "github.com/lodash/lodash"
+        },
+        "relationProvenance": "UNVERIFIED_METADATA",
+        "relationType": "SOURCE_REPO"
+      }
+    ]
+  }
+}

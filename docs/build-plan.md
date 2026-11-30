@@ -32,7 +32,7 @@ Each step lists the prompt to give Claude Code and how you verify it yourself. D
 **Prompt:**
 > Implement the Fix agent Part A per docs/agents/fix.md and the Summary agent Part A (rules, thresholds, confidence, reasons, recommendedAction) per docs/agents/summary.md. Wire the full pipeline so `npm run analyze -- <pkg>` produces a complete RunResult. Add unit tests for each rule G1–R4.
 
-**Verify:** `npm run analyze -- lodash@4.17.15` → ADOPT_WITH_CONDITIONS, R1, target 4.17.21.
+**Verify:** `npm run analyze -- lodash@4.17.15` → ADOPT_WITH_CONDITIONS, R1, target 4.18.1 (minor: GHSA-r5fr-rjxr-66jc is fixed only in 4.18.x, and 4.18.0 is deprecated).
 
 ## Step 4b — Guardrails and curated-run workflow
 **Prompt:**
