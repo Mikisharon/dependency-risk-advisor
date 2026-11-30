@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { SourceRef } from "../src/contracts.js";
 import { analyze, encodeName, isValidNpmName, NODE_CAP } from "../src/agents/parser.js";
-import { FetchError, replayFetcher, type FetchRequest, type FetchResponse, type Fetcher } from "../src/fetcher.js";
+import { FetchError, replayFetcher, type FetchRequest, type FetchResponse, type Fetcher } from "../src/index.js";
 
 const FIXTURES = fileURLToPath(new URL("./fixtures/parser/", import.meta.url));
 const NOW = () => new Date("2026-11-16T00:00:00.000Z");

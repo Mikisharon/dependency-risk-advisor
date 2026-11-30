@@ -11,7 +11,7 @@ import {
 } from "../src/agents/fix.js";
 import { analyze as parse } from "../src/agents/parser.js";
 import { analyze as scan } from "../src/agents/vulnerability.js";
-import { FetchError, replayFetcher, sourceNameFor, type FetchResponse, type Fetcher } from "../src/fetcher.js";
+import { FetchError, replayFetcher, sourceNameFor, type FetchResponse, type Fetcher } from "../src/index.js";
 
 const PIPELINE = fileURLToPath(new URL("./fixtures/pipeline/", import.meta.url));
 const NOW = () => new Date("2026-11-30T00:00:00.000Z");

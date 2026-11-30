@@ -6,7 +6,7 @@ import { analyze as healthAgent } from "../src/agents/health.js";
 import { analyze as parse } from "../src/agents/parser.js";
 import { analyze as summaryAgent } from "../src/agents/summary.js";
 import { analyze as scan } from "../src/agents/vulnerability.js";
-import { replayFetcher } from "../src/fetcher.js";
+import { replayFetcher } from "../src/index.js";
 import {
   advisoryIds,
   applyGuardrails,

@@ -11,7 +11,7 @@ import {
   requestKey,
   sourceNameFor,
   type Fetcher,
-} from "../src/fetcher.js";
+} from "../src/index.js";
 
 const FIXED_NOW = () => new Date("2026-11-16T12:00:00.000Z");
 

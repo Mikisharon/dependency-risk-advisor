@@ -70,12 +70,13 @@ function stripGit(repo: string): string {
   return repo.replace(/\.git$/i, "");
 }
 
-/** Latest publish time from npm `time`, excluding `created`/`modified` (health.md). */
-export function latestPublish(time: unknown): string | null {
-  if (!time || typeof time !== "object") return null;
+/** Latest publish time across deps.dev `versions[].publishedAt` (health.md). */
+export function latestPublished(versions: unknown): string | null {
+  if (!Array.isArray(versions)) return null;
   let max: number | null = null;
-  for (const [key, value] of Object.entries(time as Record<string, unknown>)) {
-    if (key === "created" || key === "modified" || typeof value !== "string") continue;
+  for (const v of versions) {
+    const value = (v as { publishedAt?: unknown } | null)?.publishedAt;
+    if (typeof value !== "string") continue;
     const t = Date.parse(value);
     if (!Number.isNaN(t) && (max === null || t > max)) max = t;
   }
@@ -97,23 +98,20 @@ function compareTuples(a: number[], b: number[]): number {
   return 0;
 }
 
-/** License string from an npm document: version-level first, then top-level; legacy forms too. */
-export function npmLicense(doc: NpmDoc, version: string): string | null {
-  for (const holder of [doc.versions?.[version], doc]) {
-    if (!holder) continue;
-    const l = holder.license;
-    if (typeof l === "string" && l.trim()) return l.trim();
-    if (l && typeof l === "object" && typeof (l as { type?: unknown }).type === "string") {
-      return ((l as { type: string }).type).trim() || null;
-    }
-    // Legacy `licenses: [{ type }]` meant a choice of licenses → SPDX OR.
-    if (Array.isArray(holder.licenses)) {
-      const types = holder.licenses
-        .map((x) => (typeof x === "string" ? x : (x as { type?: unknown })?.type))
-        .filter((t): t is string => typeof t === "string" && t.trim() !== "");
-      if (types.length === 1) return types[0]!;
-      if (types.length > 1) return `(${types.join(" OR ")})`;
-    }
+/** License string from an npm per-version document; legacy forms too. */
+export function npmLicense(doc: NpmVersionDoc): string | null {
+  const l = doc.license;
+  if (typeof l === "string" && l.trim()) return l.trim();
+  if (l && typeof l === "object" && typeof (l as { type?: unknown }).type === "string") {
+    return (l as { type: string }).type.trim() || null;
+  }
+  // Legacy `licenses: [{ type }]` meant a choice of licenses → SPDX OR.
+  if (Array.isArray(doc.licenses)) {
+    const types = doc.licenses
+      .map((x) => (typeof x === "string" ? x : (x as { type?: unknown })?.type))
+      .filter((t): t is string => typeof t === "string" && t.trim() !== "");
+    if (types.length === 1) return types[0]!;
+    if (types.length > 1) return `(${types.join(" OR ")})`;
   }
   return null;
 }
@@ -131,15 +129,12 @@ export function depsDevLicense(licenses: unknown): string | null {
 
 // ---------- upstream shapes (only fields we read) ----------
 
-interface NpmVersionDoc {
+/** `GET registry.npmjs.org/{name}/{version}` — a few KB, unlike the full document (see health.md). */
+export interface NpmVersionDoc {
   license?: unknown;
   licenses?: unknown[];
   repository?: unknown;
   deprecated?: unknown;
-}
-interface NpmDoc extends NpmVersionDoc {
-  versions?: Record<string, NpmVersionDoc>;
-  time?: Record<string, unknown>;
   maintainers?: unknown;
 }
 
@@ -183,18 +178,17 @@ export function analyze(
     const version = encodeURIComponent(root.version);
 
     // Phase 1 — independent sources, in parallel.
-    const [depsDevVersion, npm, downloads] = await Promise.all([
+    const [depsDevVersion, depsDevPackage, npm, downloads] = await Promise.all([
       getJson<{ licenses?: unknown; relatedProjects?: unknown }>(
         `${DEPS_DEV}/systems/npm/packages/${name}/versions/${version}`,
         "deps.dev version lookup",
       ),
-      getJson<NpmDoc>(`${NPM_REGISTRY}/${name}`, "npm registry"),
+      getJson<{ versions?: unknown }>(`${DEPS_DEV}/systems/npm/packages/${name}`, "deps.dev package lookup"),
+      getJson<NpmVersionDoc>(`${NPM_REGISTRY}/${name}/${version}`, "npm registry version lookup"),
       getJson<{ downloads?: unknown }>(`${NPM_DOWNLOADS}/${name}`, "npm downloads"),
     ]);
 
-    const npmDoc = npm.ok && npm.value && typeof npm.value === "object" ? npm.value : null;
-    const npmVersion = npmDoc?.versions?.[root.version] ?? null;
-    if (npmDoc && !npmVersion) warnUnknown(`npm registry has no entry for version ${root.version}`);
+    const npmVersion = npm.ok && npm.value && typeof npm.value === "object" ? npm.value : null;
 
     // license (deps.dev → npm fallback) and licenseRisk
     let license: HealthSignal<string> = unknown();
@@ -203,8 +197,8 @@ export function analyze(
     if (fromDepsDev !== null) {
       license = known(fromDepsDev, "deps.dev");
       licenseRisk = classifyLicense(fromDepsDev);
-    } else if (npmDoc) {
-      const fromNpm = npmLicense(npmDoc, root.version);
+    } else if (npmVersion) {
+      const fromNpm = npmLicense(npmVersion);
       license = fromNpm === null ? none("npm-registry") : known(fromNpm, "npm-registry");
       licenseRisk = classifyLicense(fromNpm); // null → "none" (no license declared)
     } else {
@@ -220,18 +214,18 @@ export function analyze(
 
     // lastReleaseAt / monthsSinceRelease
     let lastReleaseAt: HealthSignal<string> = unknown();
-    if (npmDoc) {
-      const latest = latestPublish(npmDoc.time);
-      if (latest) lastReleaseAt = known(latest, "npm-registry");
-      else warnUnknown("npm registry document has no publish times");
+    if (depsDevPackage.ok) {
+      const latest = latestPublished(depsDevPackage.value?.versions);
+      if (latest) lastReleaseAt = known(latest, "deps.dev");
+      else warnUnknown("deps.dev package lookup has no publish times");
     }
     const monthsSinceRelease = lastReleaseAt.value ? monthsBetween(lastReleaseAt.value, deps.now()) : null;
 
-    // maintainersCount
+    // maintainersCount — maintainers listed when this version was published (health.md)
     let maintainersCount: HealthSignal<number> = unknown();
-    if (npmDoc) {
-      if (Array.isArray(npmDoc.maintainers)) maintainersCount = known(npmDoc.maintainers.length, "npm-registry");
-      else warnUnknown("npm registry document has no maintainers list");
+    if (npmVersion) {
+      if (Array.isArray(npmVersion.maintainers)) maintainersCount = known(npmVersion.maintainers.length, "npm-registry");
+      else warnUnknown("npm registry version document has no maintainers list");
     }
 
     // weeklyDownloads
@@ -250,8 +244,8 @@ export function analyze(
       : undefined;
     if (sourceRepo) {
       repo = known(sourceRepo.projectKey.id as string, "deps.dev");
-    } else if (npmDoc) {
-      const fromNpm = normalizeRepo(npmVersion?.repository) ?? normalizeRepo(npmDoc.repository);
+    } else if (npmVersion) {
+      const fromNpm = normalizeRepo(npmVersion.repository);
       if (fromNpm) repo = known(fromNpm, "npm-registry");
       else if (depsDevVersion.ok) repo = none("npm-registry"); // both checked: no repo linked
     }

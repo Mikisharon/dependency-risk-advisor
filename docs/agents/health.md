@@ -8,18 +8,18 @@ Describe how well-maintained, popular and legally safe the **root package** is. 
 ## Sources, in priority order
 | Signal | Primary source | Fallback |
 |---|---|---|
-| license | deps.dev `GET /v3/systems/npm/packages/{name}/versions/{version}` → `licenses` | npm registry `license` |
-| deprecated | npm registry `GET https://registry.npmjs.org/{name}` → `versions[v].deprecated` | — |
-| lastReleaseAt | npm registry `time` (max of version publish times, excluding `created`/`modified`) | — |
-| maintainersCount | npm registry `maintainers.length` | — |
+| license | deps.dev `GET /v3/systems/npm/packages/{name}/versions/{version}` → `licenses` | npm version document `license` |
+| deprecated | npm version document `GET https://registry.npmjs.org/{name}/{version}` → `deprecated` | — |
+| lastReleaseAt | deps.dev `GET /v3/systems/npm/packages/{name}` → max of `versions[].publishedAt` | — |
+| maintainersCount | npm version document `maintainers.length` (maintainers when this version was published) | — |
 | weeklyDownloads | `GET https://api.npmjs.org/downloads/point/last-week/{name}` | — |
-| repo | deps.dev version → `relatedProjects` (relationType SOURCE_REPO) | npm `repository.url` |
+| repo | deps.dev version → `relatedProjects` (relationType SOURCE_REPO) | npm version document `repository.url` |
 | openIssues, scorecard | deps.dev `GET /v3/projects/{github.com%2Fowner%2Frepo}` | GitHub API |
 | archived, lastCommitAt | GitHub `GET /repos/{owner}/{repo}` (`archived`, `pushed_at`) | — |
 
 Use GitHub **only** for `archived` and `lastCommitAt`, with a token stored as a Worker secret / local env var `GITHUB_TOKEN`. Without a token, skip and leave `null`.
 
-Note: the npm registry document for large packages can be several MB. In the Worker, request with header `Accept: application/vnd.npm.install-v1+json` (abbreviated metadata) for deprecation and versions, and fetch the full document only if `time` is needed and missing. Watch the 10 ms CPU limit — avoid parsing the full document in the Worker if possible.
+Note: never fetch the full npm registry document (`GET https://registry.npmjs.org/{name}`). It is several MB for large packages, and even the abbreviated form (`Accept: application/vnd.npm.install-v1+json`) took 10.6 ms (react, 3 MB) and 16.7 ms (typescript, 8.8 MB) of CPU just to parse — over the Worker's 10 ms limit (measured 2026-11-30). The per-version document is 2–4 KB and has `license`, `deprecated`, `repository` and `maintainers`; deps.dev's version list (also used by the Parser and Fix agents) supplies publish dates. CLI and Worker use the same sources, so the eval scores what live users see.
 
 ## License classification
 | Class | Examples |

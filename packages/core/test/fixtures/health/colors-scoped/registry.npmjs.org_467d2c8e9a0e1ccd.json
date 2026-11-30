@@ -1,0 +1,89 @@
+{
+  "key": "GET https://registry.npmjs.org/%40colors%2Fcolors/1.6.1 da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  "method": "GET",
+  "url": "https://registry.npmjs.org/%40colors%2Fcolors/1.6.1",
+  "requestBody": null,
+  "status": 200,
+  "fetchedAt": "2026-11-30T12:58:17.457Z",
+  "body": {
+    "bugs": {
+      "url": "https://github.com/DABH/colors.js/issues"
+    },
+    "dist": {
+      "shasum": "8e2827259ada76965b3a051c18a5927fbdac38c2",
+      "tarball": "https://registry.npmjs.org/@colors/colors/-/colors-1.6.1.tgz",
+      "fileCount": 22,
+      "integrity": "sha512-dTmUJzXSuayBK+hZydEaXd2mhx61qWQwkwaBBY6LyEOVx/L9aQU5ac8eFNEsd9nrD1+zb9zvDCphLSe8g1F4Qw==",
+      "signatures": [
+        {
+          "sig": "MEQCIHhcJjkfWSGKTkwbn8Yy3M2ZpeR+HiCphsnHXFTN/Yg3AiBkWIsThOerPD03llrUqGcdOSbha2dmQnua+3AXfPFMhg==",
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        },
+        {
+          "sig": "MEYCIQCnB7bvgXm9TqxtYtKa0Eoal0Q+GOLex0e63T8H/1ZwVwIhAJH7dztR5wPX+wm6uJi35q8FqtkPN5HmSVCVTnbI+W7J",
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        }
+      ],
+      "unpackedSize": 42319
+    },
+    "main": "lib/index.js",
+    "name": "@colors/colors",
+    "_from": "file:artifacts/releases/colors-colors-1.6.1.tgz",
+    "author": {
+      "name": "DABH"
+    },
+    "engines": {
+      "node": ">=0.1.90"
+    },
+    "license": "MIT",
+    "scripts": {
+      "lint": "eslint . --fix",
+      "test": "export FORCE_COLOR=1 && node tests/basic-test.js && node tests/safe-test.js",
+      "test:types": "tsc --noEmit"
+    },
+    "_npmUser": {
+      "name": "dabh",
+      "email": "dabh@alumni.stanford.edu"
+    },
+    "homepage": "https://github.com/DABH/colors.js",
+    "keywords": [
+      "ansi",
+      "terminal",
+      "colors"
+    ],
+    "_resolved": "/Users/dabh/dabh_llc/artifacts/releases/colors-colors-1.6.1.tgz",
+    "_integrity": "sha512-dTmUJzXSuayBK+hZydEaXd2mhx61qWQwkwaBBY6LyEOVx/L9aQU5ac8eFNEsd9nrD1+zb9zvDCphLSe8g1F4Qw==",
+    "repository": {
+      "url": "git+ssh://git@github.com/DABH/colors.js.git",
+      "type": "git"
+    },
+    "_npmVersion": "11.9.0",
+    "description": "get colors in your node.js console",
+    "directories": {},
+    "maintainers": [
+      {
+        "name": "dabh",
+        "email": "dabh@alumni.stanford.edu"
+      }
+    ],
+    "_nodeVersion": "24.14.0",
+    "contributors": [
+      {
+        "url": "https://github.com/DABH",
+        "name": "DABH"
+      }
+    ],
+    "_hasShrinkwrap": false,
+    "devDependencies": {
+      "eslint": "^8.9.0",
+      "typescript": "5.7.3",
+      "eslint-config-google": "^0.14.0"
+    },
+    "_npmOperationalInternal": {
+      "tmp": "tmp/colors_1.6.1_1788753087590_0.9145585239300784",
+      "host": "s3://npm-registry-packages-npm-production"
+    },
+    "_id": "@colors/colors@1.6.1",
+    "version": "1.6.1"
+  }
+}

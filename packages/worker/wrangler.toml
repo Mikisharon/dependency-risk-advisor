@@ -1,0 +1,19 @@
+# Cloudflare Worker for live lookups (PRD §7). Free plan: 50 subrequests and 10 ms CPU per request.
+name = "dependency-risk-advisor"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+
+# 24 h cache of agent results per package@version.
+# Step 7: `npx wrangler kv namespace create CACHE` and paste the id here.
+[[kv_namespaces]]
+binding = "CACHE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+# Your GitHub Pages origin (comma-separate several). localhost is always allowed.
+ALLOWED_ORIGINS = "https://YOUR-GITHUB-USER.github.io"
+
+# Secrets (never in this file):
+#   npx wrangler secret put GITHUB_TOKEN    — Health reads GitHub only when set
+#   npx wrangler secret put CURSOR_SECRET   — signs /api/vulns cursors (any long random string)
+# For `wrangler dev`, put them in packages/worker/.dev.vars (gitignored; see .dev.vars.example).

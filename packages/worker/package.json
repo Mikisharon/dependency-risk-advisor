@@ -5,9 +5,17 @@
   "type": "module",
   "main": "./dist/index.js",
   "scripts": {
-    "build": "tsc -b"
+    "build": "tsc -b",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
-    "@dra/core": "*"
+    "@dra/core": "*",
+    "semver": "^7.8.6"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "wrangler": "^4.169.1",
+    "@types/semver": "^7.8.0"
   }
 }

@@ -11,7 +11,7 @@ import type {
 import { analyze as summarize } from "../src/agents/summary.js";
 import { evaluateRules, mostSevere, type RuleInput } from "../src/rules.js";
 import { thresholds } from "../src/thresholds.js";
-import type { Fetcher } from "../src/fetcher.js";
+import type { Fetcher } from "../src/index.js";
 
 // ---------- builders: a clean, healthy run that fires no rules ----------
 

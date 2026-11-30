@@ -4,7 +4,7 @@ import type { PackageRef, SourceRef } from "../src/contracts.js";
 import {
   analyze,
   depsDevLicense,
-  latestPublish,
+  latestPublished,
   monthsBetween,
   normalizeRepo,
   npmLicense,
@@ -16,7 +16,7 @@ import {
   type FetchRequest,
   type FetchResponse,
   type Fetcher,
-} from "../src/fetcher.js";
+} from "../src/index.js";
 
 const FIXTURES = fileURLToPath(new URL("./fixtures/health/", import.meta.url));
 const NOW = () => new Date("2026-11-16T00:00:00.000Z");
@@ -28,7 +28,8 @@ const NO_GITHUB = { githubToken: null };
 const ROOT: PackageRef = { name: "pkg", version: "1.0.0" };
 const URLS = {
   depsDev: "https://api.deps.dev/v3/systems/npm/packages/pkg/versions/1.0.0",
-  npm: "https://registry.npmjs.org/pkg",
+  depsDevPkg: "https://api.deps.dev/v3/systems/npm/packages/pkg",
+  npm: "https://registry.npmjs.org/pkg/1.0.0",
   downloads: "https://api.npmjs.org/downloads/point/last-week/pkg",
   project: "https://api.deps.dev/v3/projects/github.com%2Fowner%2Fpkg",
   github: "https://api.github.com/repos/owner/pkg",
@@ -44,14 +45,15 @@ function healthyUpstream(): Record<string, Reply> {
         relatedProjects: [{ projectKey: { id: "github.com/owner/pkg" }, relationType: "SOURCE_REPO" }],
       },
     },
-    [URLS.npm]: {
+    [URLS.depsDevPkg]: {
       body: {
-        license: "MIT",
-        maintainers: [{ name: "a" }, { name: "b" }],
-        time: { created: "2020-01-01T00:00:00Z", modified: "2026-11-01T00:00:00Z", "1.0.0": "2026-05-16T00:00:00Z" },
-        versions: { "1.0.0": { license: "MIT" } },
+        versions: [
+          { versionKey: { version: "0.9.0" }, publishedAt: "2020-01-01T00:00:00Z" },
+          { versionKey: { version: "1.0.0" }, publishedAt: "2026-05-16T00:00:00Z" },
+        ],
       },
     },
+    [URLS.npm]: { body: { name: "pkg", version: "1.0.0", license: "MIT", maintainers: [{ name: "a" }, { name: "b" }] } },
     [URLS.downloads]: { body: { downloads: 12345, package: "pkg" } },
     [URLS.project]: { body: { openIssuesCount: 7, scorecard: { overallScore: 6.1 } } },
     [URLS.github]: { body: { archived: false, pushed_at: "2026-11-01T10:00:00Z", open_issues_count: 9 } },
@@ -115,9 +117,10 @@ describe("health — recorded fixtures (acceptance tests)", () => {
   it("@colors/colors → scoped name encoded on every endpoint", async () => {
     const r = await analyze({ name: "@colors/colors", version: "1.6.1" }, replay("colors-scoped"), WITH_GITHUB);
     expect(r.status).toBe("ok");
-    expect(r.sources.slice(0, 3).map((s) => s.url)).toEqual([
+    expect(r.sources.slice(0, 4).map((s) => s.url)).toEqual([
       "https://api.deps.dev/v3/systems/npm/packages/%40colors%2Fcolors/versions/1.6.1",
-      "https://registry.npmjs.org/%40colors%2Fcolors",
+      "https://api.deps.dev/v3/systems/npm/packages/%40colors%2Fcolors",
+      "https://registry.npmjs.org/%40colors%2Fcolors/1.6.1",
       "https://api.npmjs.org/downloads/point/last-week/%40colors%2Fcolors",
     ]);
   });
@@ -152,7 +155,7 @@ describe("health — signals", () => {
       license: { value: "MIT", source: "deps.dev" },
       licenseRisk: "permissive",
       deprecated: { value: null, source: "npm-registry" },
-      lastReleaseAt: { value: "2026-05-16T00:00:00.000Z", source: "npm-registry" },
+      lastReleaseAt: { value: "2026-05-16T00:00:00.000Z", source: "deps.dev" },
       monthsSinceRelease: 6,
       weeklyDownloads: { value: 12345, source: "npm-downloads" },
       maintainersCount: { value: 2, source: "npm-registry" },
@@ -169,10 +172,7 @@ describe("health — signals", () => {
   it("license falls back to npm when deps.dev has none", async () => {
     const routes = healthyUpstream();
     routes[URLS.depsDev] = { body: { licenses: [], relatedProjects: [] } };
-    (routes[URLS.npm] as { body: { versions: Record<string, unknown> } }).body.versions["1.0.0"] = {
-      license: "GPL-3.0-only",
-      repository: { url: "git+https://github.com/owner/pkg.git" },
-    };
+    routes[URLS.npm] = { body: { license: "GPL-3.0-only", repository: { url: "git+https://github.com/owner/pkg.git" } } };
     const { result } = await run(routes);
     expect(result.data!.license).toEqual({ value: "GPL-3.0-only", source: "npm-registry" });
     expect(result.data!.licenseRisk).toBe("strong-copyleft");
@@ -182,7 +182,7 @@ describe("health — signals", () => {
   it("no license anywhere → value null, source npm-registry, licenseRisk none (R2 input)", async () => {
     const routes = healthyUpstream();
     routes[URLS.depsDev] = { body: { licenses: [], relatedProjects: [] } };
-    routes[URLS.npm] = { body: { ...(routes[URLS.npm] as { body: object }).body, license: undefined, versions: { "1.0.0": {} } } };
+    routes[URLS.npm] = { body: { maintainers: [] } };
     const { result } = await run(routes);
     expect(result.data!.license).toEqual({ value: null, source: "npm-registry" });
     expect(result.data!.licenseRisk).toBe("none");
@@ -190,16 +190,14 @@ describe("health — signals", () => {
 
   it("deprecated message is reported (G3 input)", async () => {
     const routes = healthyUpstream();
-    (routes[URLS.npm] as { body: { versions: Record<string, unknown> } }).body.versions["1.0.0"] = {
-      deprecated: "Use pkg2 instead",
-    };
+    routes[URLS.npm] = { body: { license: "MIT", maintainers: [], deprecated: "Use pkg2 instead" } };
     const { result } = await run(routes);
     expect(result.data!.deprecated).toEqual({ value: "Use pkg2 instead", source: "npm-registry" });
   });
 
   it("an empty deprecated string means not deprecated (npm un-deprecate)", async () => {
     const routes = healthyUpstream();
-    (routes[URLS.npm] as { body: { versions: Record<string, unknown> } }).body.versions["1.0.0"] = { deprecated: "" };
+    routes[URLS.npm] = { body: { license: "MIT", maintainers: [], deprecated: "" } };
     const { result } = await run(routes);
     expect(result.data!.deprecated).toEqual({ value: null, source: "npm-registry" });
   });
@@ -237,16 +235,15 @@ describe("health — failure handling", () => {
     expect(result.warnings).toEqual(["npm downloads timed out"]);
   });
 
-  it("npm registry fails → npm signals unknown; license and repo still from deps.dev", async () => {
+  it("npm registry fails → npm signals unknown; license, repo and release date still from deps.dev", async () => {
     const routes = healthyUpstream();
     routes[URLS.npm] = { status: 503, body: "down" };
     const { result } = await run(routes);
     expect(result.status).toBe("partial");
     const d = result.data!;
     expect(d.deprecated).toEqual({ value: null, source: null });
-    expect(d.lastReleaseAt).toEqual({ value: null, source: null });
-    expect(d.monthsSinceRelease).toBeNull();
     expect(d.maintainersCount).toEqual({ value: null, source: null });
+    expect(d.lastReleaseAt.source).toBe("deps.dev");
     expect(d.license).toEqual({ value: "MIT", source: "deps.dev" });
     expect(d.repo.value).toBe("github.com/owner/pkg");
   });
@@ -267,12 +264,13 @@ describe("health — failure handling", () => {
     const down = (url: string) => new FetchError("network", "down", url);
     const { result } = await run({
       [URLS.depsDev]: down(URLS.depsDev),
+      [URLS.depsDevPkg]: down(URLS.depsDevPkg),
       [URLS.npm]: down(URLS.npm),
       [URLS.downloads]: down(URLS.downloads),
     });
     expect(result.status).toBe("failed");
     expect(result.data).toBeNull();
-    expect(result.warnings).toHaveLength(4); // 3 failures + "repository unknown"
+    expect(result.warnings).toHaveLength(5); // 4 failures + "repository unknown"
   });
 
   it("GitHub fails (e.g. rate limit) → archived/lastCommitAt unknown, partial", async () => {
@@ -293,7 +291,7 @@ describe("health — failure handling", () => {
     expect(result.data!.repo).toEqual({ value: null, source: "npm-registry" });
     expect(result.data!.archived).toEqual({ value: null, source: null });
     expect(result.warnings[0]).toMatch(/No source repository linked/);
-    expect(fetcher.requests.map((r) => r.url)).toEqual([URLS.depsDev, URLS.npm, URLS.downloads]);
+    expect(fetcher.requests.map((r) => r.url)).toEqual([URLS.depsDev, URLS.depsDevPkg, URLS.npm, URLS.downloads]);
   });
 
   it("non-GitHub repository → deps.dev project still used, GitHub skipped, partial", async () => {
@@ -309,13 +307,13 @@ describe("health — failure handling", () => {
     expect(result.warnings[0]).toMatch(/not on github.com/);
   });
 
-  it("version missing from the npm document → deprecated unknown, partial", async () => {
+  it("version missing from npm (404) → deprecated unknown, partial", async () => {
     const routes = healthyUpstream();
-    (routes[URLS.npm] as { body: { versions: Record<string, unknown> } }).body.versions = {};
+    routes[URLS.npm] = { status: 404, body: "version not found: 1.0.0" };
     const { result } = await run(routes);
     expect(result.status).toBe("partial");
     expect(result.data!.deprecated).toEqual({ value: null, source: null });
-    expect(result.warnings).toContain("npm registry has no entry for version 1.0.0");
+    expect(result.warnings).toContain("npm registry version lookup returned HTTP 404");
   });
 
   it("never throws", async () => {
@@ -356,20 +354,19 @@ describe("normalizeRepo", () => {
   );
 });
 
-describe("latestPublish / monthsBetween", () => {
-  it("ignores created/modified and non-dates", () => {
+describe("latestPublished / monthsBetween", () => {
+  it("takes the latest deps.dev publishedAt, ignoring missing and non-dates", () => {
     expect(
-      latestPublish({
-        created: "2030-01-01T00:00:00Z",
-        modified: "2030-01-01T00:00:00Z",
-        "1.0.0": "2020-01-01T00:00:00Z",
-        "2.0.0": "2021-06-01T00:00:00Z",
-        unpublished: { time: "2031-01-01" },
-        junk: "not a date",
-      }),
+      latestPublished([
+        { publishedAt: "2020-01-01T00:00:00Z" },
+        { publishedAt: "2021-06-01T00:00:00Z" },
+        { publishedAt: "not a date" },
+        {},
+        null,
+      ]),
     ).toBe("2021-06-01T00:00:00.000Z");
-    expect(latestPublish(undefined)).toBeNull();
-    expect(latestPublish({ created: "2020-01-01T00:00:00Z" })).toBeNull();
+    expect(latestPublished(undefined)).toBeNull();
+    expect(latestPublished([{}])).toBeNull();
   });
 
   it.each([
@@ -392,11 +389,10 @@ describe("license source helpers", () => {
     expect(depsDevLicense(undefined)).toBeNull();
   });
 
-  it("npmLicense handles version-level, top-level, object and legacy array forms", () => {
-    expect(npmLicense({ versions: { "1": { license: "ISC" } }, license: "MIT" }, "1")).toBe("ISC");
-    expect(npmLicense({ versions: { "1": {} }, license: "MIT" }, "1")).toBe("MIT");
-    expect(npmLicense({ license: { type: "BSD-2-Clause" } }, "1")).toBe("BSD-2-Clause");
-    expect(npmLicense({ licenses: [{ type: "MIT" }, { type: "Apache-2.0" }] }, "1")).toBe("(MIT OR Apache-2.0)");
-    expect(npmLicense({}, "1")).toBeNull();
+  it("npmLicense handles string, object and legacy array forms", () => {
+    expect(npmLicense({ license: "ISC" })).toBe("ISC");
+    expect(npmLicense({ license: { type: "BSD-2-Clause" } })).toBe("BSD-2-Clause");
+    expect(npmLicense({ licenses: [{ type: "MIT" }, { type: "Apache-2.0" }] })).toBe("(MIT OR Apache-2.0)");
+    expect(npmLicense({})).toBeNull();
   });
 });
