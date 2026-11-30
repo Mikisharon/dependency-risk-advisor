@@ -5,8 +5,8 @@ import { RULES } from "../lib/rules";
 function Box(p: { x: number; y: number; w: number; h: number; n: string; title: string; sub: string; ai?: boolean }) {
   return (
     <g>
-      <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="3" style={{ fill: "var(--card)", stroke: "var(--ink)" }} strokeWidth="1.5" />
-      {p.ai && <rect x={p.x + 4} y={p.y + 4} width={p.w - 8} height={p.h - 8} rx="2" fill="none" style={{ stroke: "var(--accent)" }} strokeDasharray="4 3" />}
+      <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="14" style={{ fill: "var(--tile)", stroke: "var(--line-2)" }} strokeWidth="1" />
+      {p.ai && <rect x={p.x + 4} y={p.y + 4} width={p.w - 8} height={p.h - 8} rx="11" fill="none" style={{ stroke: "var(--accent)" }} strokeDasharray="4 3" />}
       <text x={p.x + 14} y={p.y + 22} style={{ fill: "var(--accent)", fontFamily: "var(--mono)" }} fontSize="11">
         {p.n}
       </text>
