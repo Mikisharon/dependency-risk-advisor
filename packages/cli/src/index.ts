@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// CLI entry point. Implemented: analyze, curate, guard, publish-runs. Still to come (build plan):
-// eval, eval:record, eval:ai.
+// CLI entry point. Implemented: analyze, curate, guard, publish-runs, eval, eval:record.
+// Still to come: eval:ai.
 import { runAnalyze } from "./analyze.js";
 import { runCurate } from "./curate.js";
+import { runEval, runEvalRecord } from "./eval.js";
 import { runGuard } from "./guard.js";
 import { runPublish } from "./publish.js";
 
@@ -16,8 +17,10 @@ async function main(argv: string[]): Promise<number> {
     }
     case "curate":
     case "guard":
-    case "publish-runs": {
-      const run = { curate: runCurate, guard: runGuard, "publish-runs": runPublish }[command];
+    case "publish-runs":
+    case "eval":
+    case "eval:record": {
+      const run = { curate: runCurate, guard: runGuard, "publish-runs": runPublish, eval: runEval, "eval:record": runEvalRecord }[command];
       const { report, exitCode } = await run(rest);
       process.stdout.write(`${report}
 `);
@@ -25,7 +28,7 @@ async function main(argv: string[]): Promise<number> {
     }
     default:
       console.error(
-        command ? `Unknown command: ${command}` : "Usage: dra <command> …  (commands: analyze, curate, guard, publish-runs)",
+        command ? `Unknown command: ${command}` : "Usage: dra <command> …  (commands: analyze, curate, guard, publish-runs, eval, eval:record)",
       );
       return 2;
   }

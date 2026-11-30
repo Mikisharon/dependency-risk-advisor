@@ -17,6 +17,8 @@
     "curate": "tsc -b packages/cli && node packages/cli/dist/index.js curate",
     "guard": "tsc -b packages/cli && node packages/cli/dist/index.js guard",
     "publish-runs": "tsc -b packages/cli && node packages/cli/dist/index.js publish-runs",
+    "eval": "tsc -b packages/cli && node packages/cli/dist/index.js eval",
+    "eval:record": "tsc -b packages/cli && node packages/cli/dist/index.js eval:record",
     "test": "vitest run",
     "test:watch": "vitest"
   },
